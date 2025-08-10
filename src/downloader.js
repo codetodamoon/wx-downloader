@@ -2,12 +2,19 @@ import { chromium } from "playwright";
 import path from "path";
 import fs from "fs/promises";
 
-export async function downloadArticle(url, outputDir) {
-  const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage();
+export async function downloadArticle(url, outputDir, retryCount = 5) {
+  let lastError;
+  
+  for (let attempt = 1; attempt <= retryCount; attempt++) {
+    const browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage();
 
-  try {
-    console.log("正在访问页面:", url);
+    try {
+      if (attempt > 1) {
+        console.log(`正在重试 (${attempt}/${retryCount}):`, url);
+      } else {
+        console.log("正在访问页面:", url);
+      }
     
     // 设置更长的超时时间和更好的网络等待策略
     await page.goto(url, { 
@@ -88,12 +95,20 @@ export async function downloadArticle(url, outputDir) {
       waitUntil: 'networkidle'
     });
 
-    console.log("下载完成:", pdfPath);
-    return pdfPath;
-  } catch (error) {
-    console.error("下载过程中出错:", error.message);
-    throw error;
-  } finally {
-    await browser.close();
+      console.log("下载完成:", pdfPath);
+      return pdfPath;
+    } catch (error) {
+      lastError = error;
+      if (attempt < retryCount) {
+        console.error(`下载失败 (${attempt}/${retryCount}):`, error.message);
+        await new Promise(resolve => setTimeout(resolve, 2000 * attempt)); // 递增延迟
+      } else {
+        console.error("下载过程中出错:", error.message);
+      }
+    } finally {
+      await browser.close();
+    }
   }
+  
+  throw lastError;
 }
