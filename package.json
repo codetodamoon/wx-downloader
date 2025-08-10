@@ -1,0 +1,25 @@
+{
+  "name": "wx-downloader",
+  "version": "1.0.0",
+  "description": "基于 Playwright 的微信公众号页面 PDF 下载器",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "wechat",
+    "pdf",
+    "downloader",
+    "playwright"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "commander": "^14.0.0",
+    "dotenv": "^17.2.1",
+    "playwright": "^1.54.2"
+  }
+}
